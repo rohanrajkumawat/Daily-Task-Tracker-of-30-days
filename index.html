@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>30-Day Task Tracker with Analytics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4b6cb7;
+            --primary-dark: #182848;
+            --secondary-color: #2E7D32;
+            --danger-color: #d32f2f;
+            --warning-color: #FF9800;
+            --success-color: #2E7D32;
+            --light-bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-color: #e0e0e0;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.12);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 15px;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px 15px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FF9800, #FF5722);
+        }
+        
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        /* App Container */
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            position: relative;
+        }
+        
+        @media (max-width: 1100px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        
+        /* Card Styles */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 4px 12px var(--shadow-light);
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--shadow-medium);
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card-title i {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+        
+        /* Task Input Section */
+        .task-form {
+            display: flex;
+            margin-bottom: 25px;
+            gap: 10px;
+        }
+        
+        .task-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background-color: #fafafa;
+        }
+        
+        .task-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.1);
+            background-color: white;
+        }
+        
+        .task-input::placeholder {
+            color: #999;
+        }
+        
+        .add-btn {
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            box-shadow: 0 4px 8px rgba(75, 108, 183, 0.2);
+        }
+        
+        .add-btn:hover, .add-btn:active {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(75, 108, 183, 0.3);
+        }
+        
+        /* Task List */
+        .task-list {
+            list-style-type: none;
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 5px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) #f0f0f0;
+        }
+        
+        .task-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .task-list::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .task-list::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 10px;
+        }
+        
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background-color: #f8f9fa;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary-color);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            background-color: #f0f7ff;
+        }
+        
+        .task-item.selected {
+            background-color: #e8f0fe;
+            border-left-color: #FF9800;
+        }
+        
+        .task-name {
+            flex: 1;
+            font-weight: 500;
+            font-size: 1.05rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-right: 10px;
+        }
+        
+        .task-percentage {
+            font-weight: 700;
+            font-size: 1.1rem;
+            min-width: 55px;
+            text-align: right;
+            margin-right: 15px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .delete-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .delete-btn:hover, .delete-btn:active {
+            background-color: #b71c1c;
+            transform: scale(1.1);
+        }
+        
+        /* Single Line 30-Day Calendar - Mobile Optimized */
+        .single-line-calendar {
+            overflow-x: auto;
+            padding: 15px 10px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+        
+        .single-line-calendar::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .single-line-calendar::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .single-line-calendar::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 10px;
+        }
+        
+        .calendar-container {
+            min-width: min(1200px, 100%);
+        }
+        
+        .calendar-header {
+            display: grid;
+            grid-template-columns: minmax(120px, 150px) repeat(30, minmax(35px, 1fr));
+            gap: 5px;
+            margin-bottom: 8px;
+            position: sticky;
+            left: 0;
+        }
+        
+        .task-name-header {
+            font-weight: bold;
+            text-align: center;
+            padding: 12px 8px;
+            background-color: #eef2f7;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            left: 0;
+            z-index: 2;
+        }
+        
+        .day-header {
+            font-weight: bold;
+            text-align: center;
+            padding: 12px 5px;
+            background-color: #eef2f7;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            min-width: 35px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        
+        .day-header:hover {
+            background-color: #e0e7ff;
+            transform: translateY(-2px);
+        }
+        
+        .day-header.today {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 3px 6px rgba(75, 108, 183, 0.2);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: minmax(120px, 150px) repeat(30, minmax(35px, 1fr));
+            gap: 5px;
+        }
+        
+        .task-label {
+            font-weight: 500;
+            padding: 14px 10px;
+            background-color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            border-left: 5px solid var(--primary-color);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .day-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 5px;
+            position: relative;
+            transition: all 0.2s;
+        }
+        
+        .day-cell:hover {
+            background-color: rgba(75, 108, 183, 0.05);
+            border-radius: 6px;
+        }
+        
+        .day-checkbox {
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .day-checkbox:checked {
+            transform: scale(1.1);
+            box-shadow: 0 3px 8px rgba(75, 108, 183, 0.3);
+        }
+        
+        .day-checkbox:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        
+        .checked-day {
+            background-color: rgba(75, 108, 183, 0.1);
+            border-radius: 8px;
+        }
+        
+        .day-number {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 0.65rem;
+            color: #666;
+            font-weight: bold;
+            pointer-events: none;
+        }
+        
+        /* Analytics Section */
+        .analytics-section {
+            grid-column: 1 / -1;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        
+        .chart-container {
+            height: 300px;
+            position: relative;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Buttons */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .export-btn, .reset-btn, .select-all-btn, .clear-all-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1rem;
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .export-btn {
+            background: linear-gradient(90deg, var(--secondary-color) 0%, #1B5E20 100%);
+            box-shadow: 0 4px 8px rgba(46, 125, 50, 0.2);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(90deg, var(--danger-color) 0%, #b71c1c 100%);
+            box-shadow: 0 4px 8px rgba(211, 47, 47, 0.2);
+        }
+        
+        .select-all-btn {
+            background: linear-gradient(90deg, #FF9800 0%, #F57C00 100%);
+            box-shadow: 0 4px 8px rgba(255, 152, 0, 0.2);
+        }
+        
+        .clear-all-btn {
+            background: linear-gradient(90deg, #9C27B0 0%, #7B1FA2 100%);
+            box-shadow: 0 4px 8px rgba(156, 39, 176, 0.2);
+        }
+        
+        .export-btn:hover, .reset-btn:hover, .select-all-btn:hover, .clear-all-btn:hover,
+        .export-btn:active, .reset-btn:active, .select-all-btn:active, .clear-all-btn:active {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        
+        /* Mobile-specific optimizations */
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .export-btn, .reset-btn, .select-all-btn, .clear-all-btn {
+                width: 100%;
+                min-width: unset;
+            }
+            
+            .calendar-header, .calendar-grid {
+                grid-template-columns: minmax(100px, 120px) repeat(30, minmax(32px, 1fr));
+            }
+            
+            .day-header, .day-checkbox {
+                min-width: 32px;
+            }
+            
+            .day-checkbox {
+                width: 28px;
+                height: 28px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 18px;
+            }
+            
+            .task-form {
+                flex-direction: column;
+            }
+            
+            .add-btn {
+                justify-content: center;
+                padding: 14px;
+            }
+            
+            .calendar-header, .calendar-grid {
+                grid-template-columns: minmax(90px, 100px) repeat(30, minmax(30px, 1fr));
+            }
+            
+            .day-checkbox {
+                width: 26px;
+                height: 26px;
+            }
+        }
+        
+        /* Summary Stats */
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background-color: #f0f7ff;
+            padding: 18px 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-top: 4px solid var(--primary-color);
+            transition: transform 0.3s;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-3px);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 8px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.4), 
+                transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            max-width: 350px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast i {
+            font-size: 1.3rem;
+        }
+        
+        .toast.success { background: var(--success-color); }
+        .toast.warning { background: var(--warning-color); }
+        .toast.error { background: var(--danger-color); }
+        
+        /* Mobile Bottom Bar */
+        .mobile-bottom-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 12px 15px;
+            box-shadow: 0 -3px 15px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            justify-content: space-around;
+            align-items: center;
+        }
+        
+        .mobile-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .mobile-tab.active {
+            color: var(--primary-color);
+            background-color: #f0f7ff;
+        }
+        
+        .mobile-tab i {
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-bottom-bar {
+                display: flex;
+            }
+            
+            .app-container {
+                margin-bottom: 70px;
+            }
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        
+        /* Instructions */
+        .instructions {
+            background-color: #f0f7ff;
+            border-left: 5px solid var(--primary-color);
+            padding: 18px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 12px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 22px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        /* Task percentage colors */
+        .task-percentage.high { color: var(--success-color); }
+        .task-percentage.medium { color: var(--warning-color); }
+        .task-percentage.low { color: var(--danger-color); }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            z-index: 1000;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-tasks"></i> 30-Day Task Tracker</h1>
+            <p class="subtitle">Track your daily habits and visualize progress with beautiful analytics</p>
+        </header>
+        
+        <div class="app-container">
+            <!-- Task Input Section -->
+            <div class="card" id="taskSection">
+                <h2 class="card-title"><i class="fas fa-plus-circle"></i> Add New Task</h2>
+                <div class="task-form">
+                    <input type="text" class="task-input" id="taskInput" placeholder="What do you want to track? (e.g., Exercise, Meditation, Reading)">
+                    <button class="add-btn" id="addTaskBtn">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </div>
+                
+                <h2 class="card-title"><i class="fas fa-list-check"></i> Your Tasks</h2>
+                <div class="summary-stats" id="summaryStats">
+                    <!-- Summary statistics will be added here -->
+                </div>
+                
+                <ul class="task-list" id="taskList">
+                    <!-- Tasks will be added here dynamically -->
+                </ul>
+                
+                <div class="action-buttons">
+                    <button class="select-all-btn" id="selectAllBtn">
+                        <i class="fas fa-check-double"></i> Select All Today
+                    </button>
+                    <button class="clear-all-btn" id="clearAllBtn">
+                        <i class="fas fa-eraser"></i> Clear Today
+                    </button>
+                </div>
+                
+                <div class="instructions">
+                    <h3><i class="fas fa-lightbulb"></i> Quick Tips</h3>
+                    <ol>
+                        <li>Tap on a task to quickly mark/unmark for today</li>
+                        <li>Long press a day to mark/unmark for all tasks</li>
+                        <li>Swipe horizontally to see all 30 days</li>
+                        <li>Export your data regularly for backup</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- Calendar Section -->
+            <div class="card" id="calendarSection">
+                <h2 class="card-title"><i class="fas fa-calendar-days"></i> 30-Day Progress Tracker</h2>
+                <p>Check boxes for each completed day. Today is highlighted in blue.</p>
+                
+                <div class="single-line-calendar">
+                    <div class="calendar-container" id="calendarContainer">
+                        <!-- Calendar will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div><strong>Overall Progress</strong> <span id="progressPercent">0%</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="export-btn" id="exportExcelBtn">
+                        <i class="fas fa-file-excel"></i> Export to Excel
+                    </button>
+                    <button class="reset-btn" id="resetDataBtn">
+                        <i class="fas fa-trash-can"></i> Reset All Data
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Analytics Section -->
+            <div class="card analytics-section" id="analyticsSection">
+                <h2 class="card-title"><i class="fas fa-chart-pie"></i> Your Progress Analytics</h2>
+                
+                <div id="analyticsContainer">
+                    <div class="charts-container">
+                        <div class="chart-container">
+                            <canvas id="completionChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="taskPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="noAnalyticsMessage" class="empty-state">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>No analytics available yet</h3>
+                    <p>Start tracking your tasks for at least a few days to see your progress analytics</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Navigation -->
+        <div class="mobile-bottom-bar">
+            <button class="mobile-tab active" data-tab="taskSection">
+                <i class="fas fa-tasks"></i>
+                <span>Tasks</span>
+            </button>
+            <button class="mobile-tab" data-tab="calendarSection">
+                <i class="fas fa-calendar"></i>
+                <span>Tracker</span>
+            </button>
+            <button class="mobile-tab" data-tab="analyticsSection">
+                <i class="fas fa-chart-pie"></i>
+                <span>Analytics</span>
+            </button>
+            <button class="mobile-tab" id="mobileAddTask">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add</span>
+            </button>
+        </div>
+        
+        <!-- Toast Notification -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Task added successfully!</span>
+        </div>
+        
+        <footer>
+            <p>30-Day Task Tracker &copy; <span id="currentYear"></span> | Your data is saved locally in your browser</p>
+        </footer>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const taskInput = document.getElementById('taskInput');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskList = document.getElementById('taskList');
+        const calendarContainer = document.getElementById('calendarContainer');
+        const exportExcelBtn = document.getElementById('exportExcelBtn');
+        const resetDataBtn = document.getElementById('resetDataBtn');
+        const analyticsContainer = document.getElementById('analyticsContainer');
+        const noAnalyticsMessage = document.getElementById('noAnalyticsMessage');
+        const summaryStats = document.getElementById('summaryStats');
+        const overallProgress = document.getElementById('overallProgress');
+        const progressPercent = document.getElementById('progressPercent');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const mobileAddTask = document.getElementById('mobileAddTask');
+        const mobileTabs = document.querySelectorAll('.mobile-tab');
+        
+        // Set current year in footer
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        
+        // Get today's day (0-29 for 30 days)
+        const today = new Date().getDate();
+        const currentDay = Math.min(today - 1, 29); // Cap at day 29
+        
+        // Initialize tasks from localStorage or create empty array
+        let tasks = JSON.parse(localStorage.getItem('taskTrackerTasks')) || [];
+        
+        // Initialize charts
+        let completionChart = null;
+        let taskPerformanceChart = null;
+        
+        // Selected task for quick operations
+        let selectedTaskIndex = null;
+        
+        // Initialize the application
+        function initApp() {
+            renderTaskList();
+            generateCalendar();
+            updateSummaryStats();
+            updateAnalytics();
+            
+            // Show/hide analytics based on data
+            if (tasks.length > 0) {
+                analyticsContainer.style.display = 'block';
+                noAnalyticsMessage.style.display = 'none';
+            } else {
+                analyticsContainer.style.display = 'none';
+                noAnalyticsMessage.style.display = 'block';
+            }
+            
+            // Setup mobile navigation
+            setupMobileNavigation();
+            
+            // Focus on input for better UX
+            setTimeout(() => {
+                taskInput.focus();
+            }, 500);
+        }
+        
+        // Setup mobile navigation
+        function setupMobileNavigation() {
+            mobileTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    mobileTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Scroll to section
+                    if (tabId) {
+                        const section = document.getElementById(tabId);
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+            
+            // Mobile add task button
+            mobileAddTask.addEventListener('click', function() {
+                // Scroll to task input and focus
+                document.getElementById('taskSection').scrollIntoView({ behavior: 'smooth' });
+                setTimeout(() => {
+                    taskInput.focus();
+                }, 300);
+                
+                // Update active tab
+                mobileTabs.forEach(t => t.classList.remove('active'));
+                document.querySelector('.mobile-tab[data-tab="taskSection"]').classList.add('active');
+            });
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            
+            // Set icon based on type
+            const icon = toast.querySelector('i');
+            if (type === 'success') icon.className = 'fas fa-check-circle';
+            else if (type === 'warning') icon.className = 'fas fa-exclamation-triangle';
+            else if (type === 'error') icon.className = 'fas fa-times-circle';
+            
+            toast.classList.add('show');
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Render the task list
+        function renderTaskList() {
+            taskList.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No tasks yet</h3>
+                        <p>Add your first task to start tracking your progress!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            tasks.forEach((task, index) => {
+                const taskItem = document.createElement('li');
+                taskItem.className = 'task-item';
+                if (selectedTaskIndex === index) {
+                    taskItem.classList.add('selected');
+                }
+                
+                // Calculate completion percentage
+                const totalDays = 30;
+                const completedDays = task.completion.filter(day => day).length;
+                const percentage = totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
+                
+                // Add color indicator based on percentage
+                let percentageClass = '';
+                if (percentage >= 80) percentageClass = 'high';
+                else if (percentage >= 50) percentageClass = 'medium';
+                else percentageClass = 'low';
+                
+                taskItem.innerHTML = `
+                    <span class="task-name">${task.name}</span>
+                    <span class="task-percentage ${percentageClass}">${percentage}%</span>
+                    <div class="task-actions">
+                        <button class="delete-btn" data-index="${index}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Add click event to select task
+                taskItem.addEventListener('click', function(e) {
+                    if (!e.target.closest('.delete-btn')) {
+                        selectedTaskIndex = selectedTaskIndex === index ? null : index;
+                        renderTaskList();
+                        
+                        // If task is selected, mark/unmark for today
+                        if (selectedTaskIndex === index) {
+                            toggleTaskForToday(index);
+                        }
+                    }
+                });
+                
+                // Add long press for mobile
+                let pressTimer;
+                taskItem.addEventListener('touchstart', function(e) {
+                    pressTimer = setTimeout(() => {
+                        selectedTaskIndex = index;
+                        renderTaskList();
+                        showToast(`"${task.name}" selected. Tap again to mark for today.`, 'info');
+                    }, 500);
+                });
+                
+                taskItem.addEventListener('touchend', function() {
+                    clearTimeout(pressTimer);
+                });
+                
+                taskList.appendChild(taskItem);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteTask(index);
+                });
+            });
+        }
+        
+        // Toggle task completion for today
+        function toggleTaskForToday(taskIndex) {
+            if (taskIndex < 0 || taskIndex >= tasks.length) return;
+            
+            const currentCompletion = tasks[taskIndex].completion[currentDay] || false;
+            tasks[taskIndex].completion[currentDay] = !currentCompletion;
+            saveTasksToLocalStorage();
+            
+            // Update UI
+            generateCalendar();
+            updateSummaryStats();
+            updateAnalytics();
+            
+            // Show feedback
+            const action = currentCompletion ? "unmarked" : "marked";
+            showToast(`"${tasks[taskIndex].name}" ${action} for today`, 'success');
+            
+            // Deselect after operation
+            selectedTaskIndex = null;
+            renderTaskList();
+        }
+        
+        // Generate the 30-day calendar in a single line
+        function generateCalendar() {
+            calendarContainer.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                calendarContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-day"></i>
+                        <h3>No tasks to track</h3>
+                        <p>Add tasks to see the 30-day calendar</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Create calendar wrapper
+            const calendarWrapper = document.createElement('div');
+            calendarWrapper.className = 'calendar-wrapper';
+            
+            // Create header row with day numbers (1-30)
+            const headerRow = document.createElement('div');
+            headerRow.className = 'calendar-header';
+            
+            // Add task name header
+            const taskNameHeader = document.createElement('div');
+            taskNameHeader.className = 'task-name-header';
+            taskNameHeader.innerHTML = `<i class="fas fa-list"></i> Tasks`;
+            headerRow.appendChild(taskNameHeader);
+            
+            // Add day headers (1 to 30)
+            for (let day = 1; day <= 30; day++) {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = day;
+                dayHeader.title = `Day ${day}`;
+                
+                // Highlight today
+                if (day === today) {
+                    dayHeader.classList.add('today');
+                }
+                
+                // Add click event to mark/unmark all tasks for this day
+                dayHeader.addEventListener('click', function() {
+                    const dayIndex = day - 1;
+                    const allChecked = tasks.every(task => task.completion[dayIndex]);
+                    const newState = !allChecked;
+                    
+                    tasks.forEach(task => {
+                        task.completion[dayIndex] = newState;
+                    });
+                    
+                    saveTasksToLocalStorage();
+                    generateCalendar();
+                    updateSummaryStats();
+                    updateAnalytics();
+                    
+                    showToast(`${newState ? 'Marked' : 'Unmarked'} all tasks for day ${day}`, 'success');
+                });
+                
+                headerRow.appendChild(dayHeader);
+            }
+            
+            calendarWrapper.appendChild(headerRow);
+            
+            // Create grid for tasks and checkboxes
+            const calendarGrid = document.createElement('div');
+            calendarGrid.className = 'calendar-grid';
+            
+            // Add each task row
+            tasks.forEach((task, taskIndex) => {
+                // Task name cell
+                const taskNameCell = document.createElement('div');
+                taskNameCell.className = 'task-label';
+                taskNameCell.textContent = task.name;
+                taskNameCell.title = task.name;
+                calendarGrid.appendChild(taskNameCell);
+                
+                // Day cells for this task
+                for (let day = 0; day < 30; day++) {
+                    const dayCell = document.createElement('div');
+                    dayCell.className = 'day-cell';
+                    
+                    // Add day number indicator
+                    const dayNumber = document.createElement('div');
+                    dayNumber.className = 'day-number';
+                    dayNumber.textContent = day + 1;
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'day-checkbox';
+                    checkbox.checked = task.completion[day] || false;
+                    checkbox.setAttribute('data-task-index', taskIndex);
+                    checkbox.setAttribute('data-day', day);
+                    
+                    // Add checked class for styling
+                    if (checkbox.checked) {
+                        dayCell.classList.add('checked-day');
+                    }
+                    
+                    checkbox.addEventListener('change', function() {
+                        const taskIndex = parseInt(this.getAttribute('data-task-index'));
+                        const dayIndex = parseInt(this.getAttribute('data-day'));
+                        const isChecked = this.checked;
+                        
+                        updateTaskCompletion(taskIndex, dayIndex, isChecked);
+                        
+                        // Update checked day styling
+                        const cell = this.parentElement;
+                        if (isChecked) {
+                            cell.classList.add('checked-day');
+                        } else {
+                            cell.classList.remove('checked-day');
+                        }
+                    });
+                    
+                    dayCell.appendChild(dayNumber);
+                    dayCell.appendChild(checkbox);
+                    calendarGrid.appendChild(dayCell);
+                }
+            });
+            
+            calendarWrapper.appendChild(calendarGrid);
+            calendarContainer.appendChild(calendarWrapper);
+            
+            // Scroll to today's column
+            setTimeout(() => {
+                const todayHeader = calendarContainer.querySelector('.day-header.today');
+                if (todayHeader) {
+                    todayHeader.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'nearest', 
+                        inline: 'center' 
+                    });
+                }
+            }, 300);
+        }
+        
+        // Update summary statistics
+        function updateSummaryStats() {
+            summaryStats.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                summaryStats.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1; padding: 20px 10px;">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>Add tasks to see statistics</p>
+                    </div>
+                `;
+                overallProgress.style.width = '0%';
+                progressPercent.textContent = '0%';
+                return;
+            }
+            
+            // Calculate statistics
+            const totalTasks = tasks.length;
+            let totalCompletedDays = 0;
+            let totalPossibleDays = totalTasks * 30;
+            
+            tasks.forEach(task => {
+                totalCompletedDays += task.completion.filter(day => day).length;
+            });
+            
+            const overallPercentage = totalPossibleDays > 0 ? 
+                Math.round((totalCompletedDays / totalPossibleDays) * 100) : 0;
+            
+            // Calculate today's completion
+            let todayCompleted = 0;
+            tasks.forEach(task => {
+                if (task.completion[currentDay]) todayCompleted++;
+            });
+            
+            const todayPercentage = totalTasks > 0 ? 
+                Math.round((todayCompleted / totalTasks) * 100) : 0;
+            
+            // Calculate streak (consecutive days with at least one task completed)
+            let currentStreak = 0;
+            let maxStreak = 0;
+            
+            for (let day = 0; day < 30; day++) {
+                let dayCompleted = false;
+                
+                for (let taskIndex = 0; taskIndex < tasks.length; taskIndex++) {
+                    if (tasks[taskIndex].completion[day]) {
+                        dayCompleted = true;
+                        break;
+                    }
+                }
+                
+                if (dayCompleted) {
+                    currentStreak++;
+                    maxStreak = Math.max(maxStreak, currentStreak);
+                } else {
+                    currentStreak = 0;
+                }
+            }
+            
+            // Update overall progress bar
+            overallProgress.style.width = `${overallPercentage}%`;
+            progressPercent.textContent = `${overallPercentage}%`;
+            
+            // Create stat boxes
+            const stats = [
+                { label: 'Total Tasks', value: totalTasks, icon: 'fas fa-tasks', color: '#4b6cb7' },
+                { label: "Today's Progress", value: `${todayPercentage}%`, icon: 'fas fa-calendar-day', color: '#FF9800' },
+                { label: 'Overall Progress', value: `${overallPercentage}%`, icon: 'fas fa-chart-line', color: '#2E7D32' },
+                { label: 'Best Streak', value: maxStreak, icon: 'fas fa-fire', color: '#d32f2f' }
+            ];
+            
+            stats.forEach(stat => {
+                const statBox = document.createElement('div');
+                statBox.className = 'stat-box';
+                statBox.style.borderTopColor = stat.color;
+                statBox.innerHTML = `
+                    <div><i class="${stat.icon}" style="color: ${stat.color}"></i></div>
+                    <div class="stat-value">${stat.value}</div>
+                    <div class="stat-label">${stat.label}</div>
+                `;
+                summaryStats.appendChild(statBox);
+            });
+        }
+        
+        // Add a new task
+        function addTask() {
+            const taskName = taskInput.value.trim();
+            
+            if (taskName === '') {
+                showToast('Please enter a task name', 'warning');
+                taskInput.focus();
+                return;
+            }
+            
+            // Check if task already exists
+            if (tasks.some(task => task.name.toLowerCase() === taskName.toLowerCase())) {
+                showToast('This task already exists', 'warning');
+                taskInput.focus();
+                return;
+            }
+            
+            // Show loading state
+            const originalText = addTaskBtn.innerHTML;
+            addTaskBtn.innerHTML = '<div class="loading"></div>';
+            
+            // Simulate slight delay for better UX
+            setTimeout(() => {
+                // Create new task with 30-day completion array (all false initially)
+                const newTask = {
+                    name: taskName,
+                    completion: new Array(30).fill(false),
+                    addedDate: new Date().toISOString()
+                };
+                
+                tasks.push(newTask);
+                saveTasksToLocalStorage();
+                renderTaskList();
+                generateCalendar();
+                updateSummaryStats();
+                updateAnalytics();
+                
+                // Clear input
+                taskInput.value = '';
+                taskInput.focus();
+                
+                // Restore button text
+                addTaskBtn.innerHTML = originalText;
+                
+                // Show success message
+                showToast(`"${taskName}" added successfully!`, 'success');
+                
+                // Show analytics if this is the first task
+                if (tasks.length === 1) {
+                    analyticsContainer.style.display = 'block';
+                    noAnalyticsMessage.style.display = 'none';
+                }
+                
+                // Scroll to calendar on mobile
+                if (window.innerWidth <= 768) {
+                    document.getElementById('calendarSection').scrollIntoView({ behavior: 'smooth' });
+                    document.querySelector('.mobile-tab[data-tab="calendarSection"]').classList.add('active');
+                    document.querySelector('.mobile-tab[data-tab="taskSection"]').classList.remove('active');
+                }
+            }, 300);
+        }
+        
+        // Delete a task
+        function deleteTask(index) {
+            const taskName = tasks[index].name;
+            
+            if (confirm(`Are you sure you want to delete "${taskName}"?`)) {
+                tasks.splice(index, 1);
+                saveTasksToLocalStorage();
+                renderTaskList();
+                generateCalendar();
+                updateSummaryStats();
+                updateAnalytics();
+                
+                // Show feedback
+                showToast(`"${taskName}" deleted`, 'success');
+                
+                // Hide analytics if no tasks left
+                if (tasks.length === 0) {
+                    analyticsContainer.style.display = 'none';
+                    noAnalyticsMessage.style.display = 'block';
+                }
+            }
+        }
+        
+        // Update task completion status
+        function updateTaskCompletion(taskIndex, dayIndex, isCompleted) {
+            tasks[taskIndex].completion[dayIndex] = isCompleted;
+            saveTasksToLocalStorage();
+            
+            // Update task list to show new percentage
+            const taskItems = document.querySelectorAll('.task-item');
+            if (taskItems[taskIndex]) {
+                const totalDays = 30;
+                const completedDays = tasks[taskIndex].completion.filter(day => day).length;
+                const percentage = totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
+                
+                // Update percentage with color class
+                let percentageClass = '';
+                if (percentage >= 80) percentageClass = 'high';
+                else if (percentage >= 50) percentageClass = 'medium';
+                else percentageClass = 'low';
+                
+                taskItems[taskIndex].querySelector('.task-percentage').textContent = `${percentage}%`;
+                taskItems[taskIndex].querySelector('.task-percentage').className = `task-percentage ${percentageClass}`;
+            }
+            
+            updateSummaryStats();
+            updateAnalytics();
+        }
+        
+        // Mark all tasks for today
+        function markAllForToday() {
+            if (tasks.length === 0) {
+                showToast('No tasks to mark', 'warning');
+                return;
+            }
+            
+            tasks.forEach(task => {
+                task.completion[currentDay] = true;
+            });
+            
+            saveTasksToLocalStorage();
+            generateCalendar();
+            updateSummaryStats();
+            updateAnalytics();
+            
+            showToast('All tasks marked for today', 'success');
+        }
+        
+        // Clear all tasks for today
+        function clearAllForToday() {
+            if (tasks.length === 0) {
+                showToast('No tasks to clear', 'warning');
+                return;
+            }
+            
+            tasks.forEach(task => {
+                task.completion[currentDay] = false;
+            });
+            
+            saveTasksToLocalStorage();
+            generateCalendar();
+            updateSummaryStats();
+            updateAnalytics();
+            
+            showToast('All tasks cleared for today', 'success');
+        }
+        
+        // Update analytics charts
+        function updateAnalytics() {
+            if (tasks.length === 0) {
+                // Destroy charts if they exist
+                if (completionChart) {
+                    completionChart.destroy();
+                    completionChart = null;
+                }
+                if (taskPerformanceChart) {
+                    taskPerformanceChart.destroy();
+                    taskPerformanceChart = null;
+                }
+                return;
+            }
+            
+            // Calculate overall completion
+            const totalPossibleCompletions = tasks.length * 30;
+            let totalCompletions = 0;
+            
+            tasks.forEach(task => {
+                totalCompletions += task.completion.filter(day => day).length;
+            });
+            
+            const missedCompletions = totalPossibleCompletions - totalCompletions;
+            
+            // Calculate task performance
+            const taskNames = tasks.map(task => task.name);
+            const taskCompletionPercentages = tasks.map(task => {
+                const completedDays = task.completion.filter(day => day).length;
+                return Math.round((completedDays / 30) * 100);
+            });
+            
+            // Colors for charts
+            const completionColors = ['#4b6cb7', '#d32f2f'];
+            const taskColors = [
+                '#4b6cb7', '#2E7D32', '#FF9800', '#9C27B0', 
+                '#2196F3', '#FF5722', '#795548', '#607D8B',
+                '#009688', '#E91E63'
+            ];
+            
+            // Update or create completion chart
+            if (completionChart) {
+                completionChart.data.datasets[0].data = [totalCompletions, missedCompletions];
+                completionChart.update();
+            } else {
+                const completionCtx = document.getElementById('completionChart').getContext('2d');
+                completionChart = new Chart(completionCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Completed Days', 'Missed Days'],
+                        datasets: [{
+                            data: [totalCompletions, missedCompletions],
+                            backgroundColor: completionColors,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Overall Completion Rate',
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Update or create task performance chart
+            if (taskPerformanceChart) {
+                taskPerformanceChart.data.labels = taskNames;
+                taskPerformanceChart.data.datasets[0].data = taskCompletionPercentages;
+                taskPerformanceChart.data.datasets[0].backgroundColor = taskColors.slice(0, taskNames.length);
+                taskPerformanceChart.update();
+            } else {
+                const taskPerformanceCtx = document.getElementById('taskPerformanceChart').getContext('2d');
+                taskPerformanceChart = new Chart(taskPerformanceCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: taskNames,
+                        datasets: [{
+                            data: taskCompletionPercentages,
+                            backgroundColor: taskColors.slice(0, taskNames.length),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Task Performance (Completion %)',
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 12
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Export data to Excel format
+        function exportToExcel() {
+            if (tasks.length === 0) {
+                showToast('No data to export. Please add tasks first.', 'warning');
+                return;
+            }
+            
+            // Show loading state
+            const originalText = exportExcelBtn.innerHTML;
+            exportExcelBtn.innerHTML = '<div class="loading"></div>';
+            
+            setTimeout(() => {
+                // Create CSV content
+                let csvContent = "Task Name,";
+                
+                // Add day headers
+                for (let day = 1; day <= 30; day++) {
+                    csvContent += `Day ${day},`;
+                }
+                csvContent += "Completion %\n";
+                
+                // Add task data
+                tasks.forEach(task => {
+                    csvContent += `"${task.name}",`;
+                    
+                    // Add completion status for each day
+                    task.completion.forEach((completed, index) => {
+                        csvContent += completed ? "1," : "0,";
+                    });
+                    
+                    // Calculate and add completion percentage
+                    const completedDays = task.completion.filter(day => day).length;
+                    const percentage = (completedDays / 30) * 100;
+                    csvContent += `${percentage.toFixed(2)}%\n`;
+                });
+                
+                // Add summary row
+                csvContent += "\nSummary,,\n";
+                csvContent += "Total Tasks," + tasks.length + "\n";
+                
+                const totalPossibleCompletions = tasks.length * 30;
+                let totalCompletions = 0;
+                tasks.forEach(task => {
+                    totalCompletions += task.completion.filter(day => day).length;
+                });
+                
+                csvContent += "Total Completed Days," + totalCompletions + "\n";
+                csvContent += "Overall Completion Rate," + ((totalCompletions / totalPossibleCompletions) * 100).toFixed(2) + "%\n";
+                
+                // Create download link
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `task-tracker-${new Date().toISOString().slice(0,10)}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Restore button text
+                exportExcelBtn.innerHTML = originalText;
+                
+                showToast('Data exported successfully!', 'success');
+            }, 500);
+        }
+        
+        // Reset all data
+        function resetData() {
+            if (tasks.length === 0) {
+                showToast('No data to reset', 'warning');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                tasks = [];
+                localStorage.removeItem('taskTrackerTasks');
+                renderTaskList();
+                generateCalendar();
+                updateSummaryStats();
+                
+                // Hide analytics
+                analyticsContainer.style.display = 'none';
+                noAnalyticsMessage.style.display = 'block';
+                
+                // Destroy charts
+                if (completionChart) {
+                    completionChart.destroy();
+                    completionChart = null;
+                }
+                
+                if (taskPerformanceChart) {
+                    taskPerformanceChart.destroy();
+                    taskPerformanceChart = null;
+                }
+                
+                showToast('All data has been reset', 'success');
+            }
+        }
+        
+        // Save tasks to localStorage
+        function saveTasksToLocalStorage() {
+            localStorage.setItem('taskTrackerTasks', JSON.stringify(tasks));
+        }
+        
+        // Event listeners
+        addTaskBtn.addEventListener('click', addTask);
+        
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+        
+        exportExcelBtn.addEventListener('click', exportToExcel);
+        resetDataBtn.addEventListener('click', resetData);
+        selectAllBtn.addEventListener('click', markAllForToday);
+        clearAllBtn.addEventListener('click', clearAllForToday);
+        
+        // Prevent form submission on Enter in input
+        taskInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+        });
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        // Handle service worker for PWA (optional)
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(error => {
+                    console.log('ServiceWorker registration failed:', error);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
